@@ -1,0 +1,32 @@
+# Never upload secrets or local environment files
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Exclude local dependencies and packages
+node_modules
+backend/node_modules
+*.vsix
+
+# Exclude VS Code extension source and development files
+.git
+.gitignore
+.vscode
+.vscode-test
+.vscode-test.mjs
+.vscodeignore
+test
+media
+extension.js
+apiClient.js
+authManager.js
+detailsPanel.js
+languages.js
+sidebarProvider.js
+eslint.config.mjs
+jsconfig.json
+render.yaml
+README.md
+CHANGELOG.md
+vsc-extension-quickstart.md

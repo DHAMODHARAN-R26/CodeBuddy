@@ -12,9 +12,11 @@ vsc-extension-quickstart.md
 **/.env
 **/.env.*
 
-# Backend is maintained and run separately
+# Backend and deployment configs are maintained separately
 backend/**
 render.yaml
+vercel.json
+.vercelignore
 
 # Development configuration
 .vscode/**

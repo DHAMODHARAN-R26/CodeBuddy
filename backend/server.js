@@ -3,7 +3,9 @@ const { randomBytes } = require("crypto");
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
-require("dotenv").config();
+if (!process.env.VERCEL) {
+    require("dotenv").config({ path: path.join(__dirname, ".env") });
+}
 
 const Program = require("./models/Program");
 const User = require("./models/User");
@@ -188,7 +190,7 @@ function normalizeLanguageName(rawLanguage) {
 function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateLimits = true } = {}) {
     const app = express();
 
-    if (process.env.NODE_ENV === "production") {
+    if (process.env.NODE_ENV === "production" || process.env.VERCEL === "1") {
         app.set("trust proxy", 1);
     }
 
@@ -241,13 +243,34 @@ function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateL
 
     app.use("/api", apiRateLimiter);
 
+    // Ensure MongoDB connection is established before database-dependent routes
+    async function ensureDatabase(req, res, next) {
+        try {
+            await connectDB();
+            return next();
+        } catch {
+            return res.status(503).json({
+                message: "Database is temporarily unavailable. Please try again shortly."
+            });
+        }
+    }
+
     // --- Health & Info Endpoints ---
     app.get("/", (req, res) => {
         res.send("Welcome to CodeBuddy Backend!");
     });
 
-    app.get("/health", (req, res) => {
-        const dbConnected = mongoose.connection.readyState === 1;
+    app.get("/health", async (req, res) => {
+        let dbConnected = mongoose.connection.readyState === 1;
+        if (!dbConnected) {
+            try {
+                await connectDB();
+                dbConnected = mongoose.connection.readyState === 1;
+            } catch {
+                dbConnected = false;
+            }
+        }
+
         res.status(dbConnected ? 200 : 503).json({
             status: dbConnected ? "ok" : "degraded",
             database: dbConnected ? "connected" : "disconnected",
@@ -263,7 +286,7 @@ function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateL
     });
 
     // --- Authentication Endpoints ---
-    app.post("/api/auth/github", authRateLimiter, enforceHttpsInProduction, async (req, res) => {
+    app.post("/api/auth/github", authRateLimiter, enforceHttpsInProduction, ensureDatabase, async (req, res) => {
         try {
             const body = req.body;
             if (!body || typeof body !== "object" || typeof body.githubToken !== "string" || !body.githubToken.trim()) {
@@ -315,7 +338,7 @@ function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateL
         }
     });
 
-    app.get("/api/auth/me", enforceHttpsInProduction, requireAuth, (req, res) => {
+    app.get("/api/auth/me", enforceHttpsInProduction, ensureDatabase, requireAuth, (req, res) => {
         return res.status(200).json({
             user: {
                 id: req.user.id,
@@ -327,7 +350,7 @@ function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateL
         });
     });
 
-    app.post("/api/auth/logout", enforceHttpsInProduction, requireAuth, async (req, res) => {
+    app.post("/api/auth/logout", enforceHttpsInProduction, ensureDatabase, requireAuth, async (req, res) => {
         try {
             // Increment tokenVersion so all previously issued JWTs are immediately revoked server-side
             await User.updateOne(
@@ -347,7 +370,7 @@ function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateL
     });
 
     // --- Authenticated Program Publishing ---
-    app.post("/api/programs", uploadRateLimiter, enforceHttpsInProduction, requireAuth, async (req, res) => {
+    app.post("/api/programs", uploadRateLimiter, enforceHttpsInProduction, ensureDatabase, requireAuth, async (req, res) => {
         try {
             const body = req.body || {};
             // Intentionally ignore any client-supplied ownerId, publisherName, username, or githubId
@@ -438,7 +461,7 @@ function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateL
     });
 
     // --- Public Program Listing ---
-    app.get("/api/programs", async (req, res) => {
+    app.get("/api/programs", ensureDatabase, async (req, res) => {
         try {
             const { page, limit, skip } = parsePagination(req.query);
             const filter = buildPublicFilter({ language: req.query.language });
@@ -475,7 +498,7 @@ function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateL
     });
 
     // --- Public Search (must be declared BEFORE /api/programs/:shareId) ---
-    app.get("/api/programs/search", async (req, res) => {
+    app.get("/api/programs/search", ensureDatabase, async (req, res) => {
         try {
             const searchQuery = typeof req.query.q === "string" ? req.query.q.trim() : "";
 
@@ -524,7 +547,7 @@ function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateL
     });
 
     // --- Authenticated User Publications (must be declared BEFORE /api/programs/:shareId) ---
-    app.get("/api/programs/mine", enforceHttpsInProduction, requireAuth, async (req, res) => {
+    app.get("/api/programs/mine", enforceHttpsInProduction, ensureDatabase, requireAuth, async (req, res) => {
         try {
             const { page, limit, skip } = parsePagination(req.query);
             const filter = { ownerId: req.user.id };
@@ -561,7 +584,7 @@ function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateL
     });
 
     // --- Single Public Program Retrieval ---
-    app.get("/api/programs/:shareId", async (req, res) => {
+    app.get("/api/programs/:shareId", ensureDatabase, async (req, res) => {
         try {
             const { shareId } = req.params;
 
@@ -604,7 +627,7 @@ function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateL
     });
 
     // --- Owner-Only Program Deletion ---
-    app.delete("/api/programs/:shareId", enforceHttpsInProduction, requireAuth, async (req, res) => {
+    app.delete("/api/programs/:shareId", enforceHttpsInProduction, ensureDatabase, requireAuth, async (req, res) => {
         try {
             const { shareId } = req.params;
 
@@ -677,12 +700,14 @@ function createApp({ verifyGitHubTokenFn = defaultVerifyGitHubToken, enableRateL
 const PORT = process.env.PORT || 5001;
 const HOST = "0.0.0.0";
 
+// Default Express application instance exported for Vercel serverless functions
+const app = createApp();
+
 const startServer = async () => {
-    // Fail fast if JWT_SECRET is missing or too weak
+    // Fail fast in local/long-running mode if JWT_SECRET or MONGO_URI is missing/invalid
     getJwtConfig();
     await connectDB();
 
-    const app = createApp();
     app.listen(PORT, HOST, () => {
         console.log(`CodeBuddy server running on http://${HOST}:${PORT}`);
     });
@@ -695,7 +720,8 @@ if (require.main === module) {
     });
 }
 
-module.exports = {
-    createApp,
-    startServer
-};
+// Export Express app directly for Vercel (@vercel/node), while preserving helpers for tests
+app.createApp = createApp;
+app.startServer = startServer;
+
+module.exports = app;
