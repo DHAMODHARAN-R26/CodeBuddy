@@ -17,6 +17,10 @@ backend/**
 render.yaml
 vercel.json
 .vercelignore
+.github/**
+tmp/**
+scratch/**
+*.log
 
 # Development configuration
 .vscode/**

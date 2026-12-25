@@ -11,6 +11,7 @@ backend/node_modules
 
 # Exclude VS Code extension source and development files
 .git
+.github
 .gitignore
 .vscode
 .vscode-test

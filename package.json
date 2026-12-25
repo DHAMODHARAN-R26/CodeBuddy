@@ -1,13 +1,43 @@
 {
   "name": "codebuddy",
   "displayName": "CodeBuddy",
-  "description": "Public code publishing and discovery library directly inside VS Code",
-  "version": "0.0.1",
+  "description": "A public community code library inside Visual Studio Code.",
+  "version": "1.0.0",
+  "publisher": "Dhamo",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DHAMODHARAN-R26/CodeBuddy"
+  },
+  "homepage": "https://github.com/DHAMODHARAN-R26/CodeBuddy#readme",
+  "bugs": {
+    "url": "https://github.com/DHAMODHARAN-R26/CodeBuddy/issues"
+  },
   "engines": {
     "vscode": "^1.107.0"
   },
   "categories": [
+    "Snippets",
+    "Programming Languages",
     "Other"
+  ],
+  "keywords": [
+    "codebuddy",
+    "code sharing",
+    "community",
+    "snippets",
+    "library",
+    "publish",
+    "discover",
+    "explore",
+    "c",
+    "cpp",
+    "python",
+    "java",
+    "javascript",
+    "typescript",
+    "github"
   ],
   "activationEvents": [],
   "main": "./extension.js",
@@ -194,8 +224,8 @@
       "properties": {
         "codebuddy.apiBaseUrl": {
           "type": "string",
-          "default": "http://127.0.0.1:5001",
-          "description": "Base URL for the CodeBuddy backend API (e.g. http://127.0.0.1:5001 for local development or your deployed HTTPS Render URL)."
+          "default": "https://codedsa.vercel.app",
+          "description": "Base URL for the CodeBuddy backend API (default: https://codedsa.vercel.app; for local development set http://127.0.0.1:5001). Remote hosts must use https://."
         }
       }
     }

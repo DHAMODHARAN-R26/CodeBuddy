@@ -1,6 +1,6 @@
 const axios = require('axios');
 
-const DEFAULT_API_BASE_URL = 'http://127.0.0.1:5001';
+const DEFAULT_API_BASE_URL = 'https://codedsa.vercel.app';
 const REQUEST_TIMEOUT_MS = 15000;
 
 /**
