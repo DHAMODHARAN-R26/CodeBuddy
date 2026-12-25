@@ -1,0 +1,42 @@
+name: Publish Extension to VS Code Marketplace
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    name: Validate and Publish
+    runs-on: ubuntu-latest
+
+    # Required for GitHub OIDC Trusted Publishing (no Marketplace PAT stored in repo)
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install extension dependencies
+        run: npm ci
+
+      - name: Syntax check extension files
+        run: |
+          node --check extension.js
+          node --check apiClient.js
+          node --check authManager.js
+          node --check sidebarProvider.js
+          node --check detailsPanel.js
+          node --check languages.js
+
+      - name: Publish to Visual Studio Marketplace via OIDC
+        run: npx @vscode/vsce@^4.0.0 publish --oidc
