@@ -1,4 +1,5 @@
-name: Publish Extension to VS Code Marketplace
+
+name: Publish CodeBuddy
 
 on:
   push:
@@ -6,30 +7,29 @@ on:
       - 'v*'
   workflow_dispatch:
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   publish:
     name: Validate and Publish
     runs-on: ubuntu-latest
 
-    # Required for GitHub OIDC Trusted Publishing (no Marketplace PAT stored in repo)
-    permissions:
-      contents: read
-      id-token: write
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 22
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'npm'
+          cache: npm
 
-      - name: Install extension dependencies
+      - name: Install dependencies
         run: npm ci
 
-      - name: Syntax check extension files
+      - name: Check JavaScript syntax
         run: |
           node --check extension.js
           node --check apiClient.js
@@ -38,5 +38,5 @@ jobs:
           node --check detailsPanel.js
           node --check languages.js
 
-      - name: Publish to Visual Studio Marketplace via OIDC
-        run: npx @vscode/vsce@^4.0.0 publish --oidc
+      - name: Publish to VS Code Marketplace
+        run: npx --yes @vscode/vsce@^4.0.2 publish --oidc
