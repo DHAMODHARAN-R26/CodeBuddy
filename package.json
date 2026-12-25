@@ -1,6 +1,7 @@
+
 {
-  "name": "codebuddy",
-  "displayName": "CodeBuddy",
+  "name": "codebuddy-public-library-dhamo",
+  "displayName": "CodeBuddy Public Code Library by Dhamo",
   "description": "A public community code library inside Visual Studio Code.",
   "version": "1.0.0",
   "publisher": "Dhamo",
