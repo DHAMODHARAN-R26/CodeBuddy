@@ -1,0 +1,29 @@
+.vscode/**
+.vscode-test/**
+test/**
+.gitignore
+.yarnrc
+vsc-extension-quickstart.md
+**/jsconfig.json
+**/*.map
+**/eslint.config.mjs
+**/.vscode-test.*
+# Never package environment variables or secrets
+**/.env
+**/.env.*
+
+# Backend is maintained and run separately
+backend/**
+render.yaml
+
+# Development configuration
+.vscode/**
+.git/**
+.gitignore
+
+# Exclude generated packages
+*.vsix
+
+# Logs
+**/npm-debug.log
+**/yarn-error.log

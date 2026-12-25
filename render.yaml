@@ -1,0 +1,23 @@
+# Render Blueprint for the CodeBuddy backend Web Service
+# Do NOT put real credentials or secrets in this file.
+services:
+  - type: web
+    name: codebuddy-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      # Optional: set in Render dashboard only if a browser origin must call the API
+      # - key: ALLOWED_ORIGINS
+      #   sync: false

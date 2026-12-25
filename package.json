@@ -1,0 +1,223 @@
+{
+  "name": "codebuddy",
+  "displayName": "CodeBuddy",
+  "description": "Public code publishing and discovery library directly inside VS Code",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.107.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codebuddy",
+          "title": "CodeBuddy",
+          "icon": "media/codebuddy.svg"
+        }
+      ]
+    },
+    "views": {
+      "codebuddy": [
+        {
+          "id": "codebuddy.explorer",
+          "name": "CodeBuddy Explorer"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "codebuddy.signIn",
+        "title": "Sign in with GitHub",
+        "category": "CodeBuddy",
+        "icon": "$(github)"
+      },
+      {
+        "command": "codebuddy.signOut",
+        "title": "Sign Out",
+        "category": "CodeBuddy",
+        "icon": "$(sign-out)"
+      },
+      {
+        "command": "codebuddy.showAccount",
+        "title": "Show Account",
+        "category": "CodeBuddy",
+        "icon": "$(account)"
+      },
+      {
+        "command": "codebuddy.deleteProgram",
+        "title": "Delete Publication",
+        "category": "CodeBuddy",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "codebuddy.uploadCProgram",
+        "title": "Upload C Program",
+        "category": "CodeBuddy",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "codebuddy.publishProgram",
+        "title": "Publish Program",
+        "category": "CodeBuddy",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "codebuddy.explorePrograms",
+        "title": "Explore Programs",
+        "category": "CodeBuddy",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "codebuddy.searchPrograms",
+        "title": "Search Programs",
+        "category": "CodeBuddy",
+        "icon": "$(search)"
+      },
+      {
+        "command": "codebuddy.filterByLanguage",
+        "title": "Filter by Language",
+        "category": "CodeBuddy",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "codebuddy.clearSearch",
+        "title": "Clear Search",
+        "category": "CodeBuddy",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "codebuddy.clearLanguageFilter",
+        "title": "Clear Language Filter",
+        "category": "CodeBuddy",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "codebuddy.clearFilters",
+        "title": "Clear Filters",
+        "category": "CodeBuddy",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "codebuddy.refreshExplorer",
+        "title": "Refresh",
+        "category": "CodeBuddy",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "codebuddy.viewProgramDetails",
+        "title": "View Program Details",
+        "category": "CodeBuddy"
+      },
+      {
+        "command": "codebuddy.downloadProgram",
+        "title": "Download and Open",
+        "category": "CodeBuddy",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "codebuddy.copyProgramCode",
+        "title": "Copy Source Code",
+        "category": "CodeBuddy",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "codebuddy.loadMorePrograms",
+        "title": "Load More Programs",
+        "category": "CodeBuddy"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "codebuddy.publishProgram",
+          "when": "editorTextFocus",
+          "group": "navigation"
+        },
+        {
+          "command": "codebuddy.uploadCProgram",
+          "when": "editorLangId == c",
+          "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "codebuddy.publishProgram",
+          "when": "view == codebuddy.explorer",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codebuddy.searchPrograms",
+          "when": "view == codebuddy.explorer",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codebuddy.filterByLanguage",
+          "when": "view == codebuddy.explorer",
+          "group": "navigation@3"
+        },
+        {
+          "command": "codebuddy.refreshExplorer",
+          "when": "view == codebuddy.explorer",
+          "group": "navigation@4"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "codebuddy.downloadProgram",
+          "when": "view == codebuddy.explorer && (viewItem == program || viewItem == myProgram)",
+          "group": "inline@1"
+        },
+        {
+          "command": "codebuddy.copyProgramCode",
+          "when": "view == codebuddy.explorer && (viewItem == program || viewItem == myProgram)",
+          "group": "inline@2"
+        },
+        {
+          "command": "codebuddy.deleteProgram",
+          "when": "view == codebuddy.explorer && viewItem == myProgram",
+          "group": "inline@3"
+        },
+        {
+          "command": "codebuddy.viewProgramDetails",
+          "when": "view == codebuddy.explorer && (viewItem == program || viewItem == myProgram)",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CodeBuddy",
+      "properties": {
+        "codebuddy.apiBaseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:5001",
+          "description": "Base URL for the CodeBuddy backend API (e.g. http://127.0.0.1:5001 for local development or your deployed HTTPS Render URL)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "pretest": "npm run lint",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "24.x",
+    "@types/vscode": "^1.107.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0",
+    "eslint": "^10.5.0"
+  },
+  "overrides": {
+    "diff": "^8.0.4",
+    "serialize-javascript": "^7.0.6"
+  },
+  "dependencies": {
+    "axios": "^1.23.0"
+  }
+}
